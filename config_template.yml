@@ -1,0 +1,8 @@
+scraping:
+  weathernews_url: "https://weathernews.jp/onebox/tenki/kanagawa/13101/"
+mqtt:
+  broker: "mqtt.example.com"
+  port: 1883
+  topic: "home/weather"
+  username: "mqtt_user"
+  password: "mqtt_password"
