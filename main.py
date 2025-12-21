@@ -87,7 +87,7 @@ code2condition = {
 # windy-variant  : winds and clouds
 
 
-def load_config(path="config.yml"):
+def load_config(path=os.path.join(os.path.dirname(__file__),"config.yml")):
     if not os.path.exists(path):
         raise FileNotFoundError(f"Config file not found: {path}")
     with open(path, "r") as f:
