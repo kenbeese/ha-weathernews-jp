@@ -1,23 +1,27 @@
 # Home AssistantにWeather Newsの天気を表示
+## 仕組み
 Home assisttantのアドオン Mosquitto brokerにスクレイピングした天気情報を格納。
+
 mqtt sensorとして天気情報をhome assistantに格納。
+
 template weatherを設定して、mqtt sensorにある天気情報を読み出す。
 
 # mosquitto brokerに天気情報をpublish
 
 1. config_template.ymlを自分の環境に合わせて変更して、config.ymlとして保存する。
+
    broker, port, username, passwordはMosquitto brokerの設定に合わせる。
    topicは他と被らなければOK。weathernews_urlはスクレイピングした場所のurl。
 2. main.pyを実行する。
+
    設定したtopicにスクレイピングした結果が格納されるはず。
 3. 動くことを確認したら、crontabとかで自動実行する。
-4. soup.pklに最後に実行したときのweb-pageの構造化データが格納されているのでdebug時はこれを使うと便利。
-   --debugオプションをつけるとデフォルトでこれを使う。
+4. soup.pklに最後に実行したときのweb-pageの構造化データが格納されているのでdebug時はこれを使うと便利。--debugオプションをつけるとデフォルトでこれを使う。
 
-# Home Assistantの設定(mqtt sensorとしてスクレイピングした情報をHome Assistantへ)
-    下記をconfiguration.yamlに追記。
-    `state_topic`, `json_attributes_topic`の`home/weather`はconfig.ymlを変更している場合は変更する。
-    `unique_id`も適当に生成した値を使う。
+# Home Assistantの設定
+mqtt sensorとしてスクレイピングした情報をHome Assistantへ入れる設定。
+
+下記をconfiguration.yamlに追記。`state_topic`, `json_attributes_topic`の`home/weather`はconfig.ymlを変更している場合は変更する。`unique_id`も適当に生成した値を使う。
 
 ```yml
 mqtt:
@@ -44,7 +48,9 @@ mqtt:
       json_attributes_template: "{{ value_json | tojson }}"
 ```
 
-# Home Assistantの設定(template weatherの設定）
+# Home Assistantの設定
+mqtt sensorの情報から天気のエンティティを作るtemplate weatherの設定。
+
 下記をconfiguration.yamlに追加。
 `unique_id`は適宜生成して変更すること。
 
