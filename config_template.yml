@@ -1,5 +1,5 @@
 scraping:
-  weathernews_url: "https://weathernews.jp/onebox/tenki/kanagawa/13101/"
+  weathernews_url: "https://weathernews.jp/onebox/tenki/tokyo/13100/"
 mqtt:
   broker: "mqtt.example.com"
   port: 1883
