@@ -123,6 +123,9 @@ def main():
     current_weather = get_current_weather(soup)
     daily_forecast = get_daily_forecast(soup)
     hourly_forecast = get_hourly_forecast(soup)
+    update_today_temperatures(
+        daily_forecast, hourly_forecast, current_weather["temperature"]
+    )
     logger.info("Weather data parsed successfully.")
 
     username = config["mqtt"]["username"]
@@ -246,6 +249,47 @@ def get_hourly_forecast(soup):
         "wind": all_winds,
     }
     return out
+
+
+def update_today_temperatures(daily_forecast, hourly_forecast, current_temperature):
+    today = datetime.strptime(
+        daily_forecast["datetime"][0], "%Y-%m-%d %H:%M:%S"
+    ).date()
+    today_temps = []
+    try:
+        float(current_temperature)
+    except ValueError:
+        logger.warning(f"Skipping invalid current temperature: {current_temperature}")
+    else:
+        today_temps.append(current_temperature)
+
+    for forecast_time, temperature in zip(
+        hourly_forecast["datetime"], hourly_forecast["temperature"]
+    ):
+        forecast_datetime = datetime.strptime(forecast_time, "%Y-%m-%d %H:%M:%S")
+        is_today = forecast_datetime.date() == today
+        is_tomorrow_midnight = forecast_datetime == datetime.combine(
+            today + timedelta(days=1), datetime.min.time()
+        )
+        if not is_today and not is_tomorrow_midnight:
+            continue
+        try:
+            float(temperature)
+        except ValueError:
+            logger.warning(
+                f"Skipping invalid hourly temperature for {forecast_time}: {temperature}"
+            )
+            continue
+        today_temps.append(temperature)
+
+    if not today_temps:
+        logger.warning(
+            "No valid hourly temperatures found for today; keeping daily forecast."
+        )
+        return
+
+    daily_forecast["temperature_high"][0] = max(today_temps, key=float)
+    daily_forecast["temperature_low"][0] = min(today_temps, key=float)
 
 
 def convert_code2condition(code):
