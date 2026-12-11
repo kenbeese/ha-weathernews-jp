@@ -61,15 +61,15 @@ template:
     - name: "自宅周辺天気 by WeatherNews"
       default_entity_id: weather.myhome_by_weathernews
       unique_id: "f8b3c0d2-4e1a-4b6c-9f5d-7e8b9c0d1e2f"
-      condition_template: "{{ states('sensor.current_weather') }}"
-      temperature_template: "{{ state_attr('sensor.current_weather', 'temperature') | float }}"
-      humidity_template: "{{state_attr('sensor.current_weather', 'humidity') | float}}"
-      pressure_template: "{{state_attr('sensor.current_weather', 'pressure') | float}}"
+      condition: "{{ states('sensor.current_weather') }}"
+      temperature: "{{ state_attr('sensor.current_weather', 'temperature') | float }}"
+      humidity: "{{state_attr('sensor.current_weather', 'humidity') | float}}"
+      pressure: "{{state_attr('sensor.current_weather', 'pressure') | float}}"
       pressure_unit: "hPa"
-      wind_speed_template: "{{state_attr('sensor.current_weather', 'wind') | float}}"
+      wind_speed: "{{state_attr('sensor.current_weather', 'wind') | float}}"
       wind_speed_unit: "m/s"
       precipitation_unit: "mm"
-      forecast_daily_template: |
+      forecast_daily: |
         [
           {% for datetime in state_attr('sensor.daily_forecast', 'datetime') %}
             {% set temperature = state_attr('sensor.daily_forecast', 'temperature_high')[loop.index0] %}
@@ -83,7 +83,7 @@ template:
             "condition": "{{condition}}" }{% if not loop.last %},{% endif %}
           {% endfor %}
         ]
-      forecast_hourly_template: |
+      forecast_hourly: |
         [
           {% for datetime in state_attr('sensor.hourly_forecast', 'datetime') %}
             {% set temperature = state_attr('sensor.hourly_forecast', 'temperature')[loop.index0] %}
